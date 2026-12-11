@@ -23,23 +23,21 @@ tags:
 
 A standard AutoRound W4A8 checkpoint of [Qwen/Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) in compressed-tensors format: int4 routed experts, INT8 (W8A8) everywhere else that is quantized, per-token dynamic INT8 activations. Router, embeddings, n-gram tables and vision tower stay BF16 as in the base. Produced with Lumnus' [AutoRound fork](https://github.com/Lumnus/auto-round), with the INT8 activation rounding in the tuning loop.
 
-## Who it is for
+## Where it runs
 
-Recommended for Intel Arc Pro B70 users with the kit [github.com/Lumnus/b70-flash-next](https://github.com/Lumnus/b70-flash-next/tree/v0.35.0-b70.8) (release `v0.35.0-b70.8`, which carries the presets). Useful on any GPU with INT4/INT8 support (other Intel, AMD, NVIDIA Ampere such as the RTX 3090, and newer) with any engine that loads AutoRound / compressed-tensors INT4/INT8 checkpoints.
+A universal checkpoint, not tied to any one engine or GPU. It loads in any vLLM or other engine that reads AutoRound / compressed-tensors INT4/INT8 checkpoints, on any GPU with INT8 and INT4 math: Intel, AMD, NVIDIA Ampere (RTX 3090) and newer. On Intel Arc Pro B70 the kit [Lumnus/b70-flash-next](https://github.com/Lumnus/b70-flash-next) adds tuned presets.
 
 ## Quick start
 
-Kit presets in release `v0.35.0-b70.8` (4 cards or 2 cards, 262,144 context):
+```bash
+vllm serve Lumnus/Qwen3.8-Flash-Next-W4A8-AutoRound --trust-remote-code
+```
+
+On Intel Arc Pro B70, with the kit (4 cards or 2 cards, 262,144 context):
 
 ```bash
 MODEL_PATH=<MODEL_PATH> VENV=/opt/b70/venv VLLM_TREE=/opt/b70/vllm-l35 \
   l35/engine/serve.sh qwen38-flash-next qfn4-l35d8d-8   # 2 cards: qfn2-l35d8d-8
-```
-
-Generic path, any engine with the support above:
-
-```bash
-vllm serve Lumnus/Qwen3.8-Flash-Next-W4A8-AutoRound --trust-remote-code
 ```
 
 ## Results
@@ -63,7 +61,7 @@ Speculative decoding with [Lumnus/Qwen3.8-Flash-Next-DFlash2-INT8](https://huggi
 ## Known limits
 
 1. Stray Han characters can appear on non-Chinese prompts, as in the base; the kit presets mask them (`B70_CJK_MASK=1`).
-2. Measured on B70 with the kit engine only.
+2. The numbers above were measured on B70 with the kit engine.
 
 Tag `v1`.
 
